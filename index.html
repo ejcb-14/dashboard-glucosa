@@ -32,6 +32,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-5px;border-bot
 .sub{color:var(--mute);margin-top:6px;font-size:16px}
 .sub b{color:var(--gold);font-weight:600}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ctl a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--gold);color:var(--gold);text-decoration:none;font-size:15px;letter-spacing:.04em;border-radius:2px}.ctl a:hover{background:rgba(214,180,106,.12)}.ctl a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .ctl button{min-height:44px;padding:0 16px;background:transparent;border:1px solid var(--gold2);border-radius:2px;font-size:15px;letter-spacing:.04em}
 .ctl button[aria-pressed=true]{background:var(--gold);color:#14110a;border-color:var(--gold);font-weight:600}
 .grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:22px}
@@ -124,6 +125,7 @@ dialog form button{min-height:44px;padding:0 20px;background:var(--gold);color:#
     <button id="f30" data-d="30" aria-pressed="false">30 días</button>
     <button id="fall" data-d="0" aria-pressed="true">Todo</button>
     <button id="print" type="button">Imprimir / PDF</button>
+    <a id="sheet" href="https://docs.google.com/spreadsheets/d/1oAg2NnVrBhOnKYz21417dJHDJ5sHpMAysUYgMbIeJxU/edit#gid=10" target="_blank" rel="noopener">Ver registro ↗</a>
   </div>
 </header>
 
