@@ -128,7 +128,7 @@ dialog form button{min-height:44px;padding:0 20px;background:var(--gold);color:#
 </header>
 
 <main id="main"><div class="state" id="state">Leyendo la hoja de Google…</div></main>
-<footer>Datos leídos en vivo de la hoja de seguimiento. Lectura fuera de rango: ayunas igual o mayor a la meta; 1 h post comida igual o mayor a la meta. Semanas de miércoles a martes.</footer>
+<footer>Datos leídos en vivo de la hoja de seguimiento. Lectura fuera de rango: ayunas mayor a 95 mg/dL; 1 h post comida mayor a 140 mg/dL (95 y 140 cuentan en rango). Semanas de miércoles a martes.</footer>
 </div>
 <div class="tip" id="tip"></div>
 <dialog id="dlg"><div id="dlgBody"></div><form method="dialog"><button id="dlgClose">Cerrar</button></form></dialog>
@@ -165,7 +165,7 @@ const tip=$('tip');
 async function load(){
  try{
   const [res,reg,b10,b15,b16]=await Promise.all([get('Resumen diario','A2:N400'),get('Registro','A2:H3000'),get('Metas','B10'),get('Metas','B15'),get('Metas','B16')]);
-  const days=res.map(r=>({d:pDate(r[0]),v:SER.map(s=>num(r[s.col])),n:num(r[5])||0,ex:num(r[9])||0,mA:num(r[12])??95,mP:num(r[13])??141})).filter(x=>x.d);
+  const days=res.map(r=>({d:pDate(r[0]),v:SER.map(s=>num(r[s.col])),n:num(r[5])||0,ex:num(r[9])||0,mA:95,mP:140})).filter(x=>x.d);
   const log=reg.map(r=>({d:pDate(r[0]),h:r[1]||'',t:pTime(r[1]),ev:(r[2]||'').trim(),det:r[3]||'',val:num(r[4]),meta:num(r[5]),notes:r[7]||''})).filter(x=>x.d&&x.ev);
   D={days,log,exGoal:num(b10?.[0]?.[0])??150,ref:pDate(b15?.[0]?.[0])||new Date(2026,11,10),refW:num(b16?.[0]?.[0])??27};
   render();
@@ -176,7 +176,7 @@ async function load(){
 }
 
 function sdg(d){const n=dayN(d)-dayN(D.ref)+D.refW*7;return `${Math.floor(n/7)} semanas${n%7?` y ${n%7} día${n%7>1?'s':''}`:''}`}
-const isOut=(s,v,day)=>v!=null&&v>=(s.k==='ay'?day.mA:day.mP);
+const isOut=(s,v,day)=>v!=null&&v>(s.k==='ay'?day.mA:day.mP);
 
 function render(){
  const all=D.days;
@@ -216,7 +216,7 @@ function render(){
    <div><div class="lbl center">Post comidas: <span class="or">${outP.length}</span></div>
     <div class="gauge">${gauge(avg(outP),141,200,[[150,'var(--ok)'],[170,'var(--warn)'],[180,'var(--orange)'],[1e9,'var(--bad)']],'141','200+',v=>Math.round(v))}</div><div class="gunit">mg/dL</div></div>
    <div><div class="lbl center">En ayunas: <span class="or">${outA.length}</span></div>
-    <div class="gauge">${gauge(avg(outA),95,140,[[102,'var(--ok)'],[115,'var(--warn)'],[122,'var(--orange)'],[1e9,'var(--bad)']],'95','140+',v=>Math.round(v))}</div><div class="gunit">mg/dL</div></div>
+    <div class="gauge">${gauge(avg(outA),96,140,[[102,'var(--ok)'],[115,'var(--warn)'],[122,'var(--orange)'],[1e9,'var(--bad)']],'96','140+',v=>Math.round(v))}</div><div class="gunit">mg/dL</div></div>
   </div>
   <div class="note">Según los médicos, preocupa pasar de 20–30% de lecturas fuera de rango o valores cercanos a 200.</div></section>
  <section class="card full">${C}${exercise()}</section>
@@ -259,9 +259,9 @@ function drawG(days){
  const yMax=Math.max(180,Math.ceil((Math.max(...vals,0)+10)/20)*20),yMin=60;
  const ticks=[];for(let t=yMin;t<=yMax;t+=20)ticks.push(t);
  const f=frame(svg,days,yMin,yMax,ticks,t=>t);let s=f.s;
- const mA=days[days.length-1]?.mA??95,mP=days[days.length-1]?.mP??141;
- s+=`<line x1="${f.L}" x2="${f.W-f.R}" y1="${f.y(mP)}" y2="${f.y(mP)}" stroke="var(--bad)" stroke-dasharray="6 5" stroke-width="1.4"/><text class="axis" x="${f.W-f.R+6}" y="${f.y(mP)+4}" style="fill:var(--bad)">Post &lt;${mP}</text>`;
- s+=`<line x1="${f.L}" x2="${f.W-f.R}" y1="${f.y(mA)}" y2="${f.y(mA)}" stroke="var(--ay)" stroke-dasharray="6 5" stroke-width="1.4"/><text class="axis" x="${f.W-f.R+6}" y="${f.y(mA)+4}" style="fill:var(--ay)">Ayunas &lt;${mA}</text>`;
+ const mA=days[days.length-1]?.mA??95,mP=days[days.length-1]?.mP??140;
+ s+=`<line x1="${f.L}" x2="${f.W-f.R}" y1="${f.y(mP)}" y2="${f.y(mP)}" stroke="var(--bad)" stroke-dasharray="6 5" stroke-width="1.4"/><text class="axis" x="${f.W-f.R+6}" y="${f.y(mP)+4}" style="fill:var(--bad)">Post ≤${mP}</text>`;
+ s+=`<line x1="${f.L}" x2="${f.W-f.R}" y1="${f.y(mA)}" y2="${f.y(mA)}" stroke="var(--ay)" stroke-dasharray="6 5" stroke-width="1.4"/><text class="axis" x="${f.W-f.R+6}" y="${f.y(mA)+4}" style="fill:var(--ay)">Ayunas ≤${mA}</text>`;
  SER.forEach((se,si)=>{
   const segs=[];let cur=[];days.forEach((d,i)=>{const v=d.v[si];if(v==null){if(cur.length)segs.push(cur);cur=[]}else cur.push([f.x(i),f.y(v)])});if(cur.length)segs.push(cur);
   segs.forEach(p=>s+=`<path d="${smooth(p)}" fill="none" stroke="${se.c}" stroke-width="2.4" stroke-linecap="round"/>`);
@@ -336,7 +336,7 @@ function detail(si,day){
  const ev=r=>`<div class="ev"><b>${esc(r.ev)}</b> <small>${r.prevDay?'(noche anterior) ':''}${esc(r.h)}</small><div>${esc(r.det||(r.val!=null?r.val+(r.ev==='Ejercicio'?' min':''):''))}${r.ev==='Ejercicio'&&r.val!=null&&r.det?` · ${r.val} min`:''}</div>${r.notes?`<small>${esc(r.notes)}</small>`:''}</div>`;
  $('dlgBody').innerHTML=`<h2>${esc(se.name)}</h2><div class="lbl">${esc(fmt(day.d))}${m?` · ${esc(m.h)}`:''} · ${esc(sdg(day.d))}</div>
   <div class="v" style="color:${out?'var(--bad)':'var(--ok)'}">${v} <small style="font-size:16px">mg/dL</small></div>
-  <div class="lbl">${out?'Fuera de rango':'En rango'} · meta menor que ${se.k==='ay'?day.mA:day.mP}</div>
+  <div class="lbl">${out?'Fuera de rango':'En rango'} · meta: igual o menor a ${se.k==='ay'?day.mA:day.mP}</div>
   <dl>${m?.notes?`<dt>Nota de la medición</dt><dd>${esc(m.notes)}</dd>`:''}
   ${ctx.length?`<dt>${se.meal?'Qué comió antes':'Lo último de la noche anterior'}</dt><dd style="display:grid;gap:10px">${ctx.map(ev).join('')}</dd>`:''}</dl>`;
  tip.style.display='none';if(!$('dlg').open)$('dlg').showModal();
