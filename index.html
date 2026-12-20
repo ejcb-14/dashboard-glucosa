@@ -104,7 +104,10 @@ dialog form button{min-height:44px;padding:0 20px;background:var(--gold);color:#
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}header{grid-template-columns:auto minmax(0,1fr)}.ctl{grid-column:1/-1;justify-content:flex-start}.ex{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.fan{display:none}header{grid-template-columns:minmax(0,1fr)}.big{font-size:60px}.bar{grid-template-columns:86px minmax(0,1fr) 54px}.split,.gauges{grid-template-columns:1fr}.split>div+div,.gauges>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px}}
 @media print{body{background:#fff;color:#000}.ctl,.hint{display:none}.card{break-inside:avoid;background:#fff;border-color:#999}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite;pointer-events:none}
+@keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(3.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.pulse{animation:none;opacity:0}}
+@media print{.pulse{display:none}}
 </style>
 </head>
 <body>
@@ -262,6 +265,7 @@ function drawG(days){
  SER.forEach((se,si)=>{
   const segs=[];let cur=[];days.forEach((d,i)=>{const v=d.v[si];if(v==null){if(cur.length)segs.push(cur);cur=[]}else cur.push([f.x(i),f.y(v)])});if(cur.length)segs.push(cur);
   segs.forEach(p=>s+=`<path d="${smooth(p)}" fill="none" stroke="${se.c}" stroke-width="2.4" stroke-linecap="round"/>`);
+  const lp=segs[segs.length-1]?.slice(-1)[0];if(lp)s+=`<circle class="pulse" cx="${lp[0]}" cy="${lp[1]}" r="5" fill="${se.c}"/>`;
  });
  SER.forEach((se,si)=>days.forEach((d,i)=>{const v=d.v[si];if(v==null)return;const o=isOut(se,v,d);
   s+=`<g class="pt" tabindex="0" role="button" data-s="${si}" data-i="${i}" aria-label="${se.name} ${fmt(d.d)}: ${v} mg/dL${o?', fuera de rango':''}">${o?`<circle cx="${f.x(i)}" cy="${f.y(v)}" r="9" fill="none" stroke="var(--bad)" stroke-width="2"/>`:''}<circle cx="${f.x(i)}" cy="${f.y(v)}" r="4.5" fill="${se.c}" stroke="var(--bg)" stroke-width="1.5"/><circle cx="${f.x(i)}" cy="${f.y(v)}" r="14" fill="transparent"/></g>`}));
@@ -289,7 +293,7 @@ function drawP(days){
  const p=cum.map((v,i)=>[f.x(i),f.y(v)]);
  s+=`<path d="${smooth(p)}" fill="none" stroke="var(--gold)" stroke-width="2.6"/>`;
  p.forEach(([x,y],i)=>s+=`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--gold)"/>`);
- const lp=p[p.length-1];if(lp)s+=`<text class="axis" x="${lp[0]-10}" y="${lp[1]-10}" text-anchor="end" style="fill:var(--gold);font-weight:700">${cum[cum.length-1].toFixed(1)}%</text>`;
+ const lp=p[p.length-1];if(lp)s+=`<circle class="pulse" cx="${lp[0]}" cy="${lp[1]}" r="5" fill="var(--gold)"/>`;if(lp)s+=`<text class="axis" x="${lp[0]-10}" y="${lp[1]-10}" text-anchor="end" style="fill:var(--gold);font-weight:700">${cum[cum.length-1].toFixed(1)}%</text>`;
  svg.innerHTML=s;
 }
 
