@@ -57,7 +57,8 @@ svg{display:block;width:100%;overflow:visible}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
 .split>div+div{border-left:1px solid var(--line);padding-left:16px}
 .row{display:flex;justify-content:space-between;font-size:15px;color:var(--mute)}
-.row b{color:var(--ink);font-weight:600}
+.row b{color:var(--ink);font-weight:600}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.pick{display:grid;gap:10px;margin-top:14px}.pick button{min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px;background:transparent;border:1px solid var(--line);font-size:16px;text-align:left}.pick button:hover{border-color:var(--gold)}
 .row.t{color:var(--ink);font-weight:600;margin-bottom:4px}
 .row.t b{color:var(--gold)}
 .warnbox{margin-top:16px;font-size:14px;color:var(--mute);text-align:center}
@@ -198,8 +199,8 @@ function render(){
   <div class="lbl">${days.length} día${days.length===1?'':'s'} en seguimiento${period?' (período)':''}</div>
   <div class="split" style="text-align:left">
    <div><div class="row t">Post comidas <b>${post[0]+post[1]+post[2]}</b></div>
-    ${['Desayuno','Almuerzo','Cena'].map((n,i)=>`<div class="row">${n}<b>${post[i]}</b></div>`).join('')}</div>
-   <div><div class="row t">En ayunas <b>${ay}</b></div></div></div>
+    ${['Desayuno','Almuerzo','Cena'].map((n,i)=>`<div class="row"><span><i class="dot" style="background:${SER[i+1].c}"></i>${n}</span><b style="color:${SER[i+1].c}">${post[i]}</b></div>`).join('')}</div>
+   <div><div class="row t"><span><i class="dot" style="background:${SER[0].c}"></i>En ayunas</span> <b style="color:${SER[0].c}">${ay}</b></div></div></div>
   <div class="warnbox">${inc.length?`Días con menos de 4 mediciones: <b>${esc(incTxt)}</b>`:'Todos los días tienen sus 4 mediciones.'}</div></section>
  <section class="card fx">${C}<div class="head"><h2>Lecturas fuera de rango</h2><div class="legend"><span><i style="background:var(--gold)"></i>% acumulado</span><span><i style="background:rgba(214,180,106,.35);height:10px"></i>% de la semana</span><span><i class="d" style="border-color:var(--bad)"></i>Límite 20%</span></div></div>
   <svg class="chart" id="cp" role="img" aria-label="Porcentaje de lecturas fuera de rango"></svg></section>
@@ -265,8 +266,9 @@ function drawG(days){
  SER.forEach((se,si)=>days.forEach((d,i)=>{const v=d.v[si];if(v==null)return;const o=isOut(se,v,d);
   s+=`<g class="pt" tabindex="0" role="button" data-s="${si}" data-i="${i}" aria-label="${se.name} ${fmt(d.d)}: ${v} mg/dL${o?', fuera de rango':''}">${o?`<circle cx="${f.x(i)}" cy="${f.y(v)}" r="9" fill="none" stroke="var(--bad)" stroke-width="2"/>`:''}<circle cx="${f.x(i)}" cy="${f.y(v)}" r="4.5" fill="${se.c}" stroke="var(--bg)" stroke-width="1.5"/><circle cx="${f.x(i)}" cy="${f.y(v)}" r="14" fill="transparent"/></g>`}));
  svg.innerHTML=s;
+ const open=(si,d)=>{const y0=f.y(d.v[si]);const near=SER.map((x,j)=>j).filter(j=>d.v[j]!=null&&Math.abs(f.y(d.v[j])-y0)<=26);near.length>1?choose(near,d):detail(si,d)};
  svg.querySelectorAll('.pt').forEach(g=>{const si=+g.dataset.s,d=days[+g.dataset.i];
-  g.addEventListener('click',()=>detail(si,d));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(si,d)}});
+  g.addEventListener('click',()=>open(si,d));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(si,d)}});
   g.addEventListener('pointerenter',e=>{tip.textContent=`${SER[si].name} · ${fmt(d.d)}: ${d.v[si]} mg/dL`;tip.style.display='block'});
   g.addEventListener('pointermove',e=>{tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px'});
   g.addEventListener('pointerleave',()=>tip.style.display='none')});
@@ -312,6 +314,12 @@ function exercise(){
   return `<div class="bar"><span>${fmt(w.s)} – ${fmt(e)}</span><div class="tr"><div style="width:${w.m/max*100}%;background:${ok?'var(--ok)':'var(--gold)'}"></div><i class="m" style="left:${g/max*100}%"></i></div><span>${w.m} min</span></div>`}).join('')}</div></div>`;
 }
 
+function choose(list,day){
+ $('dlgBody').innerHTML=`<h2>${esc(fmt(day.d))}</h2><div class="lbl">Hay varias mediciones juntas. ¿Cuál quieres ver?</div><div class="pick">${list.map(j=>{const se=SER[j],v=day.v[j],o=isOut(se,v,day);
+  return `<button type="button" data-j="${j}"><span><i class="dot" style="background:${se.c}"></i>${esc(se.name)}</span><b style="color:${o?'var(--bad)':'var(--ink)'}">${v} mg/dL</b></button>`}).join('')}</div>`;
+ $('dlgBody').querySelectorAll('.pick button').forEach(b=>b.addEventListener('click',()=>{$('dlg').close();detail(+b.dataset.j,day)}));
+ tip.style.display='none';if(!$('dlg').open)$('dlg').showModal();
+}
 function detail(si,day){
  const se=SER[si],k=key(day.d),v=day.v[si],out=isOut(se,v,day);
  const L=D.log.filter(r=>key(r.d)===k);
@@ -327,7 +335,7 @@ function detail(si,day){
   <div class="lbl">${out?'Fuera de rango':'En rango'} · meta menor que ${se.k==='ay'?day.mA:day.mP}</div>
   <dl>${m?.notes?`<dt>Nota de la medición</dt><dd>${esc(m.notes)}</dd>`:''}
   ${ctx.length?`<dt>${se.meal?'Qué comió antes':'Lo último de la noche anterior'}</dt><dd style="display:grid;gap:10px">${ctx.map(ev).join('')}</dd>`:''}</dl>`;
- tip.style.display='none';$('dlg').showModal();
+ tip.style.display='none';if(!$('dlg').open)$('dlg').showModal();
 }
 
 document.querySelectorAll('.ctl [data-d]').forEach(b=>b.addEventListener('click',()=>{period=+b.dataset.d;
