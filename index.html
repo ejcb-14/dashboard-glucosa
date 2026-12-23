@@ -197,7 +197,7 @@ function render(){
  const incTxt=inc.length?inc.map(d=>key(d.d)===key(today)?`${fmt(d.d)} (hoy, en curso)`:fmt(d.d)).join(', '):'';
  const C=`<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>`;
  $('main').innerHTML=`<div class="grid">
- <section class="card">${C}<div class="head"><h2>Glucosa diaria (mg/dL)</h2><div class="legend">${SER.map(s=>`<span><i style="background:${s.c}"></i>${s.name}</span>`).join('')}<span><i class="d" style="border-color:var(--bad)"></i>Metas</span></div></div>
+ <section class="card">${C}<div class="head"><h2>Glucosa diaria (mg/dL)</h2><div class="legend">${SER.map(s=>`<span><i style="background:${s.c}"></i>${s.name}</span>`).join('')}<span><i class="d" style="border-color:var(--bad)"></i>Metas</span><span><i class="d" style="border-color:var(--mute);border-top-style:dotted"></i>Sin registro</span></div></div>
   <svg class="chart" id="cg" role="img" aria-label="Glucosa diaria por medición"></svg>
   <div class="hint">Toca cualquier punto para ver la comida y las notas. Los puntos con aro rojo están fuera de rango.</div></section>
  <section class="card center" style="display:flex;flex-direction:column;justify-content:center">${C}
@@ -267,6 +267,7 @@ function drawG(days){
  s+=`<line x1="${f.L}" x2="${f.W-f.R}" y1="${f.y(mA)}" y2="${f.y(mA)}" stroke="var(--ay)" stroke-dasharray="6 5" stroke-width="1.4"/><text class="axis" x="${f.W-f.R+6}" y="${f.y(mA)+4}" style="fill:var(--ay)">Ayunas ≤${mA}</text>`;
  SER.forEach((se,si)=>{
   const segs=[];let cur=[];days.forEach((d,i)=>{const v=d.v[si];if(v==null){if(cur.length)segs.push(cur);cur=[]}else cur.push([f.x(i),f.y(v)])});if(cur.length)segs.push(cur);
+  for(let k=1;k<segs.length;k++){const a=segs[k-1][segs[k-1].length-1],z=segs[k][0];s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${z[0]}" y2="${z[1]}" stroke="${se.c}" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round"/>`}
   segs.forEach(p=>s+=`<path d="${smooth(p)}" fill="none" stroke="${se.c}" stroke-width="2.4" stroke-linecap="round"/>`);
   const lp=segs[segs.length-1]?.slice(-1)[0];if(lp)s+=`<circle class="pulse" cx="${lp[0]}" cy="${lp[1]}" r="5" fill="${se.c}"/>`;
  });
